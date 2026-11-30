@@ -226,6 +226,7 @@ describing what the file would hold instead.
 Performs a request action with the provided action request. Spaces are created and deleted
 here too, with `resource_type=ResourceType.space`.
 
+* `append(space_name: str, subpath: str, shortname: str, resource_type: ResourceType, lines: list | None = None, rows: list[list] | None = None) -> ApiResponse` - Adds lines to a jsonl attachment or rows to a csv one (csdmart 1.8.3+).
 * `retrieve_entry(resource_type: ResourceType, space_name: str, subpath: str, shortname: str, retrieve_json_payload: bool = False, retrieve_attachments: bool = False, scope: str = "managed") -> ResponseEntry`
 Retrieves an entry based on the provided parameters.
 

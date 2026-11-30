@@ -670,6 +670,44 @@ class TestActions:
 
 
 # ---------------------------------------------------------------------------
+# append
+# ---------------------------------------------------------------------------
+class TestAppend:
+    @pytest.mark.asyncio
+    async def test_lines_go_as_one_append_record(self):
+        async with DmartService(BASE_URL) as svc:
+            with aioresponses() as m:
+                m.post(f"{BASE_URL}/managed/request", payload=make_success_response())
+                resp = await svc.append("demo", "/logs", "events", ResourceType.data_asset,
+                                        lines=[{"a": 1}, "two"])
+                assert resp.status == "success"
+                sent = m.requests[("POST", URL(f"{BASE_URL}/managed/request"))][0].kwargs["json"]
+                assert sent["request_type"] == "append"
+                assert sent["space_name"] == "demo"
+                record = sent["records"][0]
+                assert (record["resource_type"], record["subpath"], record["shortname"]) == \
+                    ("data_asset", "/logs", "events")
+                assert record["attributes"] == {"lines": [{"a": 1}, "two"]}
+
+    @pytest.mark.asyncio
+    async def test_rows_go_as_they_are(self):
+        async with DmartService(BASE_URL) as svc:
+            with aioresponses() as m:
+                m.post(f"{BASE_URL}/managed/request", payload=make_success_response())
+                await svc.append("demo", "/people", "list", ResourceType.csv, rows=[["sara", 2], ["omar", None]])
+                sent = m.requests[("POST", URL(f"{BASE_URL}/managed/request"))][0].kwargs["json"]
+                assert sent["records"][0]["attributes"] == {"rows": [["sara", 2], ["omar", None]]}
+
+    @pytest.mark.asyncio
+    async def test_one_of_lines_or_rows(self):
+        async with DmartService(BASE_URL) as svc:
+            with pytest.raises(ValueError):
+                await svc.append("demo", "/logs", "events", ResourceType.data_asset)
+            with pytest.raises(ValueError):
+                await svc.append("demo", "/logs", "events", ResourceType.data_asset, lines=[1], rows=[[1]])
+
+
+# ---------------------------------------------------------------------------
 # retrieve_entry
 # ---------------------------------------------------------------------------
 class TestRetrieveEntry:
