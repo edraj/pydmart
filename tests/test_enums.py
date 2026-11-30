@@ -36,7 +36,39 @@ class TestLanguage:
         assert Language.turkish == "turkish"
 
     def test_count(self):
-        assert len(Language) == 5
+        assert len(Language) == 28
+
+    def test_the_languages_csdmart_1_9_knows(self):
+        assert [l.value for l in Language] == [
+            "arabic",
+            "english",
+            "kurdish",
+            "french",
+            "turkish",
+            "german",
+            "spanish",
+            "italian",
+            "portuguese",
+            "dutch",
+            "russian",
+            "ukrainian",
+            "polish",
+            "greek",
+            "swedish",
+            "chinese",
+            "japanese",
+            "korean",
+            "hindi",
+            "urdu",
+            "bengali",
+            "indonesian",
+            "malay",
+            "persian",
+            "hebrew",
+            "armenian",
+            "azerbaijani",
+            "syriac",
+        ]
 
 
 class TestUserType:
