@@ -78,14 +78,14 @@ class TestSortType:
 
 
 class TestRequestType:
-    EXPECTED = ["create", "update", "progress_ticket", "delete", "move", "update_acl", "assign"]
+    EXPECTED = ["create", "update", "progress_ticket", "delete", "move", "update_acl", "assign", "append"]
 
     def test_all_values_present(self):
         values = [e.value for e in RequestType]
         assert sorted(values) == sorted(self.EXPECTED)
 
     def test_count(self):
-        assert len(RequestType) == 7
+        assert len(RequestType) == 8
 
 
 class TestResourceAttachmentType:

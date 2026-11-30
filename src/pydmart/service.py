@@ -5,10 +5,10 @@ import warnings
 import aiohttp
 from typing import Any, Dict, List, Literal, Optional, Union, overload
 from .models import (
-    ApiResponse, ResponseEntry, QueryRequest, ActionRequest,
+    ApiResponse, ResponseEntry, QueryRequest, ActionRequest, ActionRequestRecord,
     DmartException, Error
 )
-from .enums import QueryType, ResourceType, ContentType, OtpPurpose, DmartErrorCode
+from .enums import QueryType, RequestType, ResourceType, ContentType, OtpPurpose, DmartErrorCode
 
 
 # dmart's error code for a route the server does not have.
@@ -620,6 +620,32 @@ class DmartService:
     async def request(self, action: ActionRequest) -> ApiResponse:
         """Perform a generic managed request (create/update/etc.)."""
         return await self._request("POST", f"{self.base_url}/managed/request", json=action.model_dump(), headers=self.json_headers)
+
+    async def append(
+        self,
+        space_name: str,
+        subpath: str,
+        shortname: str,
+        resource_type: ResourceType,
+        lines: Optional[List[Any]] = None,
+        rows: Optional[List[List[Any]]] = None,
+    ) -> ApiResponse:
+        """Add lines to a jsonl attachment, or rows to a csv one, at its end (csdmart >= 1.8.3).
+
+        Pass one of ``lines`` (JSON values, one per line) or ``rows`` (lists of
+        cells, as many as the csv header has columns). Appends made at the same
+        time are all kept. The answer's record carries ``appended``, the file's
+        new ``length`` in bytes and its ``checksum``.
+        """
+        if (lines is None) == (rows is None):
+            raise ValueError("append takes one of lines or rows")
+        attributes: Dict[str, Any] = {"lines": lines} if lines is not None else {"rows": rows}
+        return await self.request(ActionRequest(
+            space_name=space_name,
+            request_type=RequestType.append,
+            records=[ActionRequestRecord(
+                resource_type=resource_type, subpath=subpath, shortname=shortname, attributes=attributes)],
+        ))
 
     async def retrieve_entry(
         self,

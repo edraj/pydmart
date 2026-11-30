@@ -62,6 +62,8 @@ class RequestType(StrEnum):
     move = "move"
     update_acl = "update_acl"
     assign = "assign"
+    # csdmart 1.8.3+: adds to a jsonl or csv attachment (DmartService.append).
+    append = "append"
 
 
 class ResourceAttachmentType(StrEnum):
