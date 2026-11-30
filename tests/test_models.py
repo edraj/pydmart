@@ -151,6 +151,12 @@ class TestTranslation:
         assert t.en == "Hello"
         assert t.ku is None
 
+    def test_other_languages_are_read(self):
+        # csdmart 1.9.0+ answers every language it knows, keyed by code.
+        t = Translation.model_validate({"en": "Hello", "fr": "Bonjour", "syr": "\u0700"})
+        assert (t.en, t.fr, t.syr) == ("Hello", "Bonjour", "\u0700")
+        assert t.model_dump(exclude_none=True) == {"en": "Hello", "fr": "Bonjour", "syr": "\u0700"}
+
 
 # ---------------------------------------------------------------------------
 # LoginResponseRecord / ProfileResponseRecord
@@ -401,6 +407,10 @@ class TestMetaExtended:
 # ResponseEntry
 # ---------------------------------------------------------------------------
 class TestResponseEntry:
+    def test_revision(self):
+        assert ResponseEntry(uuid="u1", is_active=True).revision is None
+        assert ResponseEntry.model_validate({"uuid": "u1", "is_active": True, "revision": 7}).revision == 7
+
     def test_minimal(self):
         entry = ResponseEntry(uuid="u1", is_active=True, tags={"a", "b"})
         assert entry.uuid == "u1"
