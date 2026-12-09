@@ -80,3 +80,34 @@ class TestSecondFactors:
                 assert await svc.totp_confirm("s1", "123456") == ["AAAAA-BBBBB"]
                 assert sent(m, "POST", confirm) == {"setup_id": "s1", "code": "123456"}
                 assert (await svc.get_second_factors())["totp"] is True
+
+    @pytest.mark.asyncio
+    async def test_adding_renaming_and_removing_a_key(self):
+        async with DmartService(BASE_URL) as svc:
+            svc.auth_token = "tok"
+            with aioresponses() as m:
+                options = f"{BASE_URL}/user/passkeys/register-options"
+                register = f"{BASE_URL}/user/passkeys/register"
+                rename, remove = f"{BASE_URL}/user/passkeys/rename", f"{BASE_URL}/user/passkeys/remove"
+                m.post(f"{options}?kind=security-key",
+                       payload={"status": "success", "attributes": {"challenge_id": "r1", "options": {"challenge": "Cg"}}})
+                m.post(options, payload={"status": "success", "attributes": {"challenge_id": "r2", "options": {}}})
+                m.post(register, payload={"status": "success",
+                                          "attributes": {"id": "k1", "name": "Desk key", "recovery_codes": ["AAAAA-BBBBB"]}})
+                m.post(rename, payload={"status": "success", "attributes": {}})
+                m.post(remove, payload={"status": "success", "attributes": {}})
+
+                challenge = await svc.passkey_register_challenge("security-key", password="pw")
+                assert challenge["challenge_id"] == "r1"
+                assert sent(m, "POST", f"{options}?kind=security-key") == {"password": "pw"}
+                assert (await svc.passkey_register_challenge(password="pw"))["challenge_id"] == "r2"
+
+                added = await svc.passkey_register("r1", {"id": "cred"}, name="Desk key")
+                assert added["recovery_codes"] == ["AAAAA-BBBBB"]
+                assert sent(m, "POST", register) == {
+                    "webauthn": {"challenge_id": "r1", "credential": {"id": "cred"}}, "name": "Desk key"}
+
+                await svc.passkey_rename("k1", "Office key")
+                assert sent(m, "POST", rename) == {"id": "k1", "name": "Office key"}
+                await svc.passkey_remove("k1", password="pw", totp="123456")
+                assert sent(m, "POST", remove) == {"id": "k1", "password": "pw", "totp": "123456"}

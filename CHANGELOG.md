@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.11.0
+
+**Compatibility:** `kind` needs csdmart >= 1.8.2, the rest >= 1.8.1; nothing
+existing changes.
+
+### Added
+
+- **Adding and managing keys:** `passkey_register_challenge(kind=None,
+  **proof)` gives the challenge for a new key, whose options go to the
+  authenticator; `passkey_register(challenge_id, credential, name=None)` adds
+  the key it made (and answers the recovery codes when it is the account's
+  first second factor); `passkey_rename(key_id, name)` and
+  `passkey_remove(key_id, **proof)` manage the account's keys. `kind` is
+  `"security-key"` or `"passkey"`, sent as dmart's `?kind=`.
+
 ## 2.10.0
 
 **Compatibility:** `append` needs csdmart >= 1.8.3; the rest is unchanged.

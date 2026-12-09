@@ -308,10 +308,13 @@ class DmartService:
         return data
 
     async def _second_factor_call(self, path: str, body: Optional[Dict[str, Any]] = None,
-                                  method: str = "POST") -> Dict[str, Any]:
+                                  method: str = "POST",
+                                  params: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         kwargs: Dict[str, Any] = {"headers": self.json_headers}
         if body is not None:
             kwargs["json"] = body
+        if params:
+            kwargs["params"] = params
         data = await self._request(method, f"{self.base_url}/{path}", **kwargs)
         return dict(getattr(data, "attributes", None) or {})
 
@@ -326,6 +329,39 @@ class DmartService:
     async def passkey_proof_challenge(self) -> Dict[str, Any]:
         """A proof challenge for the account's keys: what a change asks its key to sign."""
         return await self._second_factor_call("user/passkeys/proof-options", {})
+
+    async def passkey_register_challenge(self, kind: Optional[str] = None, **proof: Any) -> Dict[str, Any]:
+        """The challenge for a new key: ``{"challenge_id", "options"}``.
+
+        Hand ``options`` to the authenticator (``navigator.credentials.create``
+        in a browser, the platform's passkey API elsewhere), then send what it
+        makes with ``passkey_register``. ``kind`` (dmart >= 1.8.2) is
+        ``"security-key"`` or ``"passkey"``, the kind of key to offer first;
+        left out, neither in particular. ``proof`` as for ``new_recovery_codes``.
+        """
+        return await self._second_factor_call("user/passkeys/register-options", proof,
+                                              params={"kind": kind} if kind else None)
+
+    async def passkey_register(self, challenge_id: str, credential: Dict[str, Any],
+                               name: Optional[str] = None) -> Dict[str, Any]:
+        """Adds the key the authenticator made for ``passkey_register_challenge``.
+
+        Answers ``{"id", "name"}``, and ``recovery_codes`` (ten, shown once)
+        when it is the account's first second factor.
+        """
+        body: Dict[str, Any] = {"webauthn": {"challenge_id": challenge_id, "credential": credential}}
+        if name:
+            body["name"] = name
+        return await self._second_factor_call("user/passkeys/register", body)
+
+    async def passkey_rename(self, key_id: str, name: str) -> Dict[str, Any]:
+        """Renames one of the account's keys."""
+        return await self._second_factor_call("user/passkeys/rename", {"id": key_id, "name": name})
+
+    async def passkey_remove(self, key_id: str, **proof: Any) -> Dict[str, Any]:
+        """Removes one of the account's keys. Removing its last key ends its
+        sessions, this one too. ``proof`` as for ``new_recovery_codes``."""
+        return await self._second_factor_call("user/passkeys/remove", {"id": key_id, **proof})
 
     async def new_recovery_codes(self, **proof: Any) -> List[str]:
         """Ten new recovery codes; the old set is void.
