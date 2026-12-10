@@ -64,9 +64,39 @@ class ApiResponse(BaseModel):
 
 
 class Translation(BaseModel):
+    """A displayname or description, keyed by language code.
+
+    csdmart 1.9.0+ keeps every language it knows (the codes below); an earlier
+    one keeps en, ar and ku and drops the rest.
+    """
     en: str | None = None
     ar: str | None = None
     ku: str | None = None
+    fr: str | None = None
+    tr: str | None = None
+    de: str | None = None
+    es: str | None = None
+    it: str | None = None
+    pt: str | None = None
+    nl: str | None = None
+    ru: str | None = None
+    uk: str | None = None
+    pl: str | None = None
+    el: str | None = None
+    sv: str | None = None
+    zh: str | None = None
+    ja: str | None = None
+    ko: str | None = None
+    hi: str | None = None
+    ur: str | None = None
+    bn: str | None = None
+    id: str | None = None
+    ms: str | None = None
+    fa: str | None = None
+    he: str | None = None
+    hy: str | None = None
+    az: str | None = None
+    syr: str | None = None
 
 
 class LoginResponseRecord(ApiResponseRecord):
@@ -206,6 +236,10 @@ class ResponseEntry(MetaExtended):
     payload: Optional[Payload] = None
     relationships: Optional[Any] = None
     attachments: Optional[Dict[str, Any]] = None
+    # csdmart 1.9.0+: the record's revision. Send it back as
+    # attributes["revision"] on an update, patch or delete, and the request is
+    # refused with CONFLICT (409) when the record has changed since.
+    revision: Optional[int] = None
 
 
 class ResponseRecord(BaseModel):
