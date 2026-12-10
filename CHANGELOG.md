@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.12.1
+
+**Install this, not 2.12.0.** 2.12.0's wheel was built from stale copies of
+the sources that the repository tracked under `build/`, so it held code older
+than 2.11.0 (no `semantic_search`, no `passkey_register`). 2.12.1 is 2.12.0's
+code, built clean. The `build/` directory is no longer tracked.
+
 ## 2.12.0
 
 **Compatibility:** semantic search needs a csdmart with pgvector and an
