@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.13.0
+
+**Compatibility:** for csdmart 1.9.0 and later. With an earlier server, a translation
+keeps only `en`, `ar` and `ku`, and `revision` is absent.
+
+### Added
+
+- **Translations in every language csdmart knows.** `Translation` (a
+  `displayname` or `description`) takes and reads the 28 language codes
+  csdmart 1.9.0 knows: `en`, `ar`, `ku`, `fr`, `tr`, `de`, `es`, `it`, `pt`,
+  `nl`, `ru`, `uk`, `pl`, `el`, `sv`, `zh`, `ja`, `ko`, `hi`, `ur`, `bn`,
+  `id`, `ms`, `fa`, `he`, `hy`, `az` and `syr`. csdmart 1.9.0 refuses any
+  other key on `/managed/request`, `/user/create` and `/user/profile`.
+- **`Language`** gains the 23 new ones, by name (`german`, `spanish`, ...,
+  `syriac`), for a user's language.
+- **`ResponseEntry.revision`:** the record's revision. Send it back as
+  `attributes["revision"]` on an update, patch or delete, and that record
+  fails with `CONFLICT` (409, inside the request's 430) when it has changed
+  since. A query's
+  records carry it in `attributes`.
+
 ## 2.12.1
 
 **Install this, not 2.12.0.** 2.12.0's wheel was built from stale copies of
