@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.12.0
+
+**Compatibility:** semantic search needs a csdmart with pgvector and an
+embedding provider set up; `mode="hybrid"` needs 1.7.14+, `search` and
+`facets` 1.8.8+. Nothing existing changes.
+
+### Added
+
+- **`DmartService.semantic_search(request)`:** natural-language search
+  through `POST /managed/semantic-search`. `SemanticSearchRequest` takes
+  `query`, and optionally `space_name`, `subpath`, `resource_types`, `limit`,
+  `mode` (`"vector"` or `"hybrid"`), `search` (`@field:value` selectors every
+  hit must meet) and `facets` (fields to count). The answer's `attributes`
+  carry `returned`, `matched` and `facets` as `{field: [{"value", "count"}]}`.
+
 ## 2.11.0
 
 **Compatibility:** `kind` needs csdmart >= 1.8.2, the rest >= 1.8.1; nothing
