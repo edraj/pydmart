@@ -222,6 +222,9 @@ server's default page size. `response.total_is_lower_bound` is True when the ser
 Exports the entries as CSV and returns the CSV text. `preview=True` returns an `ApiResponse`
 describing what the file would hold instead.
 
+* `semantic_search(request: SemanticSearchRequest) -> ApiResponse`
+Natural-language search (`POST /managed/semantic-search`; the server needs pgvector and an embedding provider): `query`, and optionally `space_name`, `subpath`, `resource_types`, `limit`, `mode` (`"vector"` or `"hybrid"`, csdmart 1.7.14+, which needs `space_name`), `search` (`@field:value` selectors every hit must meet) and `facets` (up to 10 fields whose values are counted over the matched entries, in `attributes["facets"]`); `search` and `facets` need csdmart 1.8.8+.
+
 * `request(action: ActionRequest) -> ActionResponse`
 Performs a request action with the provided action request. Spaces are created and deleted
 here too, with `resource_type=ResourceType.space`.

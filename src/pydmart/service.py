@@ -6,7 +6,7 @@ import aiohttp
 from typing import Any, Dict, List, Literal, Optional, Union, overload
 from .models import (
     ApiResponse, ResponseEntry, QueryRequest, ActionRequest, ActionRequestRecord,
-    DmartException, Error
+    DmartException, Error, SemanticSearchRequest
 )
 from .enums import QueryType, RequestType, ResourceType, ContentType, OtpPurpose, DmartErrorCode
 
@@ -602,6 +602,23 @@ class DmartService:
             scope: API scope, e.g. 'managed' or 'public'.
         """
         return await self._request("POST", f"{self.base_url}/{scope}/query", json=self._query_body(query), headers=self.json_headers)
+
+    async def semantic_search(self, request: SemanticSearchRequest) -> ApiResponse:
+        """Natural-language search (``POST /managed/semantic-search``).
+
+        The hits are the entries nearest the meaning of ``request.query`` that
+        the caller may read; each record's attributes carry ``similarity``
+        (0 to 1), ``uri`` and ``displayname``, and in hybrid mode
+        ``found_by``. ``data.attributes`` carries ``returned`` and ``matched``,
+        and with ``facets`` asked for, ``facets``: each field, without its
+        ``@``, mapped to ``[{"value": ..., "count": n}]``, most frequent first.
+
+        Args:
+            request: SemanticSearchRequest payload.
+        """
+        return await self._request("POST", f"{self.base_url}/managed/semantic-search",
+                                   json=request.model_dump(mode="json", exclude_none=True),
+                                   headers=self.json_headers)
 
     @overload
     async def csv(self, query: QueryRequest, preview: Literal[False] = False) -> str: ...

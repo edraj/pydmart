@@ -12,6 +12,7 @@ from yarl import URL
 
 from pydmart.service import DmartService
 from pydmart.models import (
+    SemanticSearchRequest,
     ApiResponse,
     DmartException,
     QueryRequest,
@@ -419,6 +420,41 @@ class TestGetPermissions:
 
 # ---------------------------------------------------------------------------
 # Query / CSV / Spaces / Children
+# ---------------------------------------------------------------------------
+class TestSemanticSearch:
+    @pytest.mark.asyncio
+    async def test_posts_the_request_and_keeps_the_facets(self):
+        answer = {
+            "status": "success",
+            "records": [{"resource_type": "content", "shortname": "iphone", "subpath": "/products",
+                         "attributes": {"similarity": 0.82, "uri": "dmart://shop/products/iphone"}}],
+            "attributes": {"returned": 1, "matched": 3,
+                           "facets": {"payload.body.brand": [{"value": "Apple", "count": 2}]}},
+        }
+        async with DmartService(BASE_URL) as svc:
+            with aioresponses() as m:
+                m.post(f"{BASE_URL}/managed/semantic-search", payload=answer)
+                resp = await svc.semantic_search(SemanticSearchRequest(
+                    query="phone with a good camera", space_name="shop", mode="hybrid",
+                    search="@payload.body.price:[100 500]", facets=["@payload.body.brand"], limit=5))
+                sent = m.requests[("POST", URL(f"{BASE_URL}/managed/semantic-search"))][0].kwargs["json"]
+                assert sent == {"query": "phone with a good camera", "space_name": "shop", "mode": "hybrid",
+                                "search": "@payload.body.price:[100 500]", "facets": ["@payload.body.brand"],
+                                "limit": 5}
+                assert resp.records[0].attributes["similarity"] == 0.82
+                assert resp.attributes["facets"]["payload.body.brand"] == [{"value": "Apple", "count": 2}]
+
+    @pytest.mark.asyncio
+    async def test_sends_only_what_was_given(self):
+        async with DmartService(BASE_URL) as svc:
+            with aioresponses() as m:
+                m.post(f"{BASE_URL}/managed/semantic-search",
+                       payload={"status": "success", "records": [], "attributes": {"returned": 0, "matched": 0}})
+                await svc.semantic_search(SemanticSearchRequest(query="refunds"))
+                sent = m.requests[("POST", URL(f"{BASE_URL}/managed/semantic-search"))][0].kwargs["json"]
+                assert sent == {"query": "refunds"}
+
+
 # ---------------------------------------------------------------------------
 class TestQuery:
     @pytest.mark.asyncio

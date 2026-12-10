@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional, Set, Union
+from typing import Any, Dict, List, Literal, Optional, Set, Union
 from pydantic import BaseModel, ConfigDict, Field
 
 from .enums import ContentType, ResourceType, QueryType, JoinType, SortType, Status, RequestType
@@ -117,6 +117,26 @@ class JoinQuery(BaseModel):
     ``right``/``outer`` joins the server appends unmatched right records, each
     carrying ``attributes["join"]["_join_origin"] == "right"``; the client passes
     this through untouched (no model change needed)."""
+
+
+class SemanticSearchRequest(BaseModel):
+    """``POST /managed/semantic-search``: the entries nearest a natural-language query.
+
+    The server needs pgvector and an embedding provider. ``mode="hybrid"``
+    (csdmart 1.7.14+) also runs the word search on each typed word and needs
+    ``space_name``. ``search`` takes ``@field:value`` selectors every hit must
+    meet, as a listing's search does (no plain words), and ``facets`` up to 10
+    fields whose values are counted over the matched entries (both csdmart
+    1.8.8+); the counts come back in ``attributes["facets"]``.
+    """
+    query: str
+    space_name: Optional[str] = None
+    subpath: Optional[str] = None
+    resource_types: Optional[List[ResourceType]] = None
+    limit: Optional[int] = None
+    mode: Optional[Literal["vector", "hybrid"]] = None
+    search: Optional[str] = None
+    facets: Optional[List[str]] = None
 
 
 class QueryRequest(BaseModel):
